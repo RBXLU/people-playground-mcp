@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>PPGBridge</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <DebugType>none</DebugType>
+    <!-- Папка игры. Можно переопределить: dotnet build -p:PPG="D:\Games\People Playground" -->
+    <PPG Condition="'$(PPG)' == ''">C:\Program Files (x86)\Steam\steamapps\common\People Playground</PPG>
+    <Managed>$(PPG)\People Playground_Data\Managed</Managed>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="$(Managed)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(Managed)\Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="$(Managed)\UnityEngine*.dll" Private="false" />
+    <Reference Include="$(PPG)\BepInEx\core\BepInEx.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- После сборки dll сама копируется в BepInEx/plugins -->
+  <Target Name="CopyToGame" AfterTargets="Build" Condition="Exists('$(PPG)\BepInEx')">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PPG)\BepInEx\plugins\PPGBridge" />
+  </Target>
+</Project>
