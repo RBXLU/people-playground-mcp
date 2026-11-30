@@ -50,6 +50,36 @@ dotnet build -c Release -p:PPG="C:\Program Files (x86)\Steam\steamapps\common\Pe
 Запусти игру. В `BepInEx/LogOutput.log` должна быть строка `PPG MCP Bridge 0.1.0 слушает 127.0.0.1:7777`.
 Порт меняется в `BepInEx/config/ppg.mcp.bridge.cfg`.
 
+### Linux (нативная версия игры)
+
+С 1.28 у игры есть нативная Linux-версия, мод на ней работает. Отличия от Windows:
+
+1. Скачай BepInEx **linux_x64** (не win_x64) и распакуй прямо в папку игры, рядом с `People Playground.x86_64`:
+
+   ```bash
+   unzip ~/Downloads/BepInEx_linux_x64_5.4.23*.zip -d "$HOME/.local/share/Steam/steamapps/common/People Playground"
+   ```
+
+2. Разреши запуск скрипта и пропиши его в Steam:
+
+   ```bash
+   chmod +x "$HOME/.local/share/Steam/steamapps/common/People Playground/run_bepinex.sh"
+   ```
+
+   Steam → People Playground → Свойства → Параметры запуска: `./run_bepinex.sh %command%`.
+   Без этого скрипт ругается `Please set executable_name to a valid name`. Proton в свойствах игры должен быть выключен.
+
+3. Плагин: готовая DLL подходит и для Linux.
+
+   ```bash
+   mkdir -p "$HOME/.local/share/Steam/steamapps/common/People Playground/BepInEx/plugins/PPGBridge"
+   curl -L -o "$HOME/.local/share/Steam/steamapps/common/People Playground/BepInEx/plugins/PPGBridge/PPGBridge.dll" https://github.com/RBXLU/people-playground-mcp/raw/main/plugin/prebuilt/PPGBridge.dll
+   ```
+
+   Или собери сам, указав путь к игре: `dotnet build plugin -c Release -p:PPG="$HOME/.local/share/Steam/steamapps/common/People Playground"`.
+
+4. В пути есть пробел. В fish пиши путь в кавычках через `$HOME` (внутри кавычек `~` не раскрывается) или экранируй пробел: `People\ Playground`.
+
 ### 3. MCP-сервер
 
 Нужен Node.js 18 или новее: https://nodejs.org
@@ -170,7 +200,14 @@ args = ["C:/mods/people-playground-mcp/server/index.js"]
 
 ## Что проверено, а что нет
 
-У меня нет копии игры, поэтому в живой игре плагин не запускался. Что сделано вместо этого:
+**Проверено в живой игре** (1.28, нативный Linux, Claude Code): плагин грузится, аватар появляется,
+агент спавнит предметы и строит дом из стен, балок, окон и мебели со связями `wooden_binding`.
+
+Найдено и исправлено: в 1.28 `ContraptionSerialiser.SaveContraption` возвращает `ContraptionMetaData`
+вместо `void`, поэтому старая готовая DLL падала на сохранении. Если у тебя DLL до этого исправления,
+скачай её заново или собери плагин сам.
+
+Как плагин писался до проверки:
 
 - Плагин написан по официальному справочнику API (wiki.studiominus.nl) и декомпилированному коду игры 1.27.5.
   Спавн, провода, удаление, активация и заморозка повторяют код самой игры. Изменения API в 1.28
