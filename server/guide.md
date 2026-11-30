@@ -61,6 +61,22 @@ The user sees you as a floating square with your name above it. You never touch 
   While pressed they send activation signals, not electricity. To switch a lamp with a button:
   button → activation wire → generator, and generator → copper wire → lamp.
 
+## Vehicles and aircraft
+
+- Plan the shape first: write down every part with its position and rotation, then build.
+  A plane is a long horizontal fuselage, wings along it, engines all pushing the same way, tail at the back.
+- Engines push along their own facing. Engines facing opposite directions cancel each other out.
+  Jet Engine and Propeller toggle with `activate`.
+  Check the direction: activate for a second, read `vel` in `game_state`, pause, fix the rotation.
+- `Wing` gives lift along its own "up" and only when it moves along its own "right" axis.
+  The lift grows with the square of the speed, so a plane needs forward speed before it lifts off.
+  Keep wings horizontal (rotation 0) with their long side along the direction of flight.
+- Join parts at the point where they touch: give `from`/`to` at the contact point.
+  Centre-to-centre joints pull parts into each other and draw lines across the whole build.
+  One or two `steel_binding` per joint is enough; dozens of crossing joints make a stiff, tangled mess.
+- Build on the ground or frozen, unfreeze everything only when the build is complete,
+  and test with `time` paused → activate → unpause.
+
 ## People
 
 - Humans and androids are ragdolls. `game_state` shows alive, consciousness, pain, shock and injured limbs.
